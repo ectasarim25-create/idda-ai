@@ -49,7 +49,7 @@ pip install flask pandas numpy requests beautifulsoup4 scipy scikit-learn joblib
 2. Masaüstündeki **IDDAA AI** ikonuna çift tıklayın.  
    Uygulama arka planda başlar ve tarayıcıda açılır: `http://127.0.0.1:5000/`
 
-> Kurulumu yapan kişinin masaüstünde ikon oluşur. Başlat menüsüne de kısayol eklenir.
+> Kurulumu yapan kişinin masaüstünde ikon oluşur. Başlat menüsüne ve **Windows açılış klasörüne** de kısayol eklenir; böylece PC açıldığında uygulama kendiliğinden başlar.
 > Sadece `baslat.bat` çalıştırılırsa ikon oluşmaz; uygulama yine açılır.
 
 ### Komut satırı

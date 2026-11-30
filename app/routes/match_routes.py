@@ -1,3 +1,4 @@
+import math
 from flask import Blueprint, request, jsonify
 from app.services.football_service import FootballService
 from app.services.champions_league_service import ChampionsLeagueService
@@ -56,7 +57,7 @@ def mac_tahmin():
             
             # Poisson dağılımı ile olasılıkları yeniden hesapla
             def poisson_prob(k, lambda_param):
-                return np.exp(-lambda_param) * (lambda_param**k) / np.math.factorial(k)
+                return np.exp(-lambda_param) * (lambda_param**k) / math.factorial(k)
             
             # Her bir gol sayısı için olasılıkları hesapla (0'dan 5'e kadar)
             goal_probs = [poisson_prob(i, expected_goals) for i in range(6)]

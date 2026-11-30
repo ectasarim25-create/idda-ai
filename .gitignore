@@ -31,6 +31,11 @@ wheels/
 config.py
 app/config/config.py
 .env
+.venv_work/
+venv/
+env2/
+check_dates.py
+*.bak
 *.env
 credentials.json
 api_keys.json

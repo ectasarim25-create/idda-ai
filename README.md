@@ -1,122 +1,86 @@
-# İddaa Tahmin Uygulaması
+# İDDA.AI — Piyasa Analiz Terminali
 
-Bu uygulama, futbol maçları için tahmin ve analiz yapan bir API servisidir.
+Futbol maçları için **piyasa oranı analizi** ve olasılık hesaplaması yapan, tek dosyalık Flask web uygulaması. Mackolik'ten günün maçlarını ve 1X2 oranlarını çeker; 1X2, alt/üst, karşılıklı gol ve olası skor olasılıklarını hesaplar.
+
+> Harici API anahtarı **gerekmez**. Takım istatistikleri yerel `matches_data.csv` dosyasından üretilir.
+
+## Önizleme
+
+![İDDA.AI Piyasa Analiz Terminali](docs/preview.jpg)
+
+## Özellikler
+
+- Günün maçlarını otomatik yükler (tarih seçimi ve arama/lig filtresi)
+- Gerçek piyasa oranlarıyla 1X2 olasılık dağılımı
+- Alt/üst (1.5 / 2.5 / 3.5), karşılıklı gol ve olası skor analizi
+- Piyasa marjı ve adil oranlar
+- Yoğun, taranabilir "terminal" arayüzü; masaüstü ve mobil uyumlu
+- Windows için tek tıkla başlatma (`baslat.bat`)
+- Güvenlik: `.env`, API anahtarları, sanal ortamlar ve model dosyaları repoya dahil değildir
 
 ## Kurulum
 
-1. Projeyi klonlayın:
+Gereksinimler: **Python 3.10+**
+
 ```bash
-git clone https://github.com/yourusername/iddaAI.git
-cd iddaAI
+git clone https://github.com/<kullanici>/idda-ai.git
+cd idda-ai
+python -m venv .venv_work
+# Windows:
+.venv_work\Scripts\pip install -r requirements.txt
+# Linux/Mac:
+.venv_work/bin/pip install -r requirements.txt
 ```
 
-2. Python sanal ortamı oluşturun ve aktifleştirin:
+`requirements.txt` yoksa temel bağımlılıklar:
+
 ```bash
-python -m venv env
-source env/bin/activate  # Linux/Mac için
-venv/Scripts/activate   # Windows için
+pip install flask pandas numpy requests beautifulsoup4 scipy scikit-learn joblib openpyxl
 ```
 
-3. Gerekli paketleri yükleyin:
-```bash
-pip install -r requirements.txt
-```
-
-4. Konfigürasyon dosyalarını hazırlayın:
-```bash
-# Ana konfigürasyon dosyası
-cp config.example.py config.py
-
-# API konfigürasyon dosyası
-cp app/config/config.example.py app/config/config.py
-```
-
-5. Konfigürasyon dosyalarını düzenleyin:
-- `config.py`:
-  - `SECRET_KEY`: Güvenli bir rastgele anahtar oluşturun
-  - `FOOTBALL_API_KEY`: [football-data.org](https://www.football-data.org/) üzerinden bir API anahtarı alın
-  - Veritabanı bağlantı bilgilerini güncelleyin
-
-- `app/config/config.py`:
-  - `API_KEY`: football-data.org API anahtarınızı ekleyin
+> Not: Model dosyaları (`*.joblib`) repoya dahil değildir. Tahmin modeli olmadan **piyasa analizi** çalışır; ML destekli tahmin için model dosyalarını `models/` klasörüne ekleyin.
 
 ## Çalıştırma
 
-- Türk takımları için tahmin yapmak istiyorsanız:
-  ```bash
-  python app.py
-  ```
-  Uygulama http://localhost:5000/api/predict endpointiyle çalışır.
+### Windows — tek tıkla
 
-- Avrupa ve yabancı takımlar için tahmin yapmak istiyorsanız:
-  ```bash
-  python run.py
-  ```
-  Uygulama /mac/tahmin endpointiyle çalışır.
+`baslat.bat` dosyasına çift tıklayın. Uygulama arka planda başlar ve tarayıcıda açılır:
 
-## API Endpointleri
+`http://127.0.0.1:5000/`
 
-- `POST /mac/tahmin`:
-  Türk olmayan (Avrupa ligleri ve diğer yabancı takımlar) için iki takım adı gönderilerek skor ve istatistik tahmini yapılır.
-  
-  **Body:**
-  ```json
-  {
-    "takım1": "Barcelona",
-    "takım2": "Real Madrid"
-  }
-  ```
-  **Dönüş:** Skor tahminleri, gol aralıkları, olasılıklar ve detaylı analiz.
+### Komut satırı
 
-- `POST /api/predict`:
-  Türk takımları için maç tahmini yapılır. Yine iki takım adı gönderilir.
-  
-  **Body:**
-  ```json
-  {
-    "takım1": "Galatasaray",
-    "takım2": "Fenerbahçe"
-  }
-  ```
-  **Dönüş:** Skor tahminleri, gol aralıkları, olasılıklar ve detaylı analiz.
+```bash
+python app.py
+```
 
-- `GET /erisilen-takimlar`:
-  API ile tahmin yapılabilen ve istatistikleri erişilebilen tüm takımları ve liglerini listeler.
+Ardından tarayıcıda `http://127.0.0.1:5000/` adresine gidin.
 
-- `GET /gunun-maclari`:
-  Bugünün (veya istenirse belirli bir tarihin) oynanacak maçlarını ve temel bilgilerini listeler.
+## Kullanım
 
-- `POST /model/veri-topla`:
-  Modelin eğitimi için geçmiş maç verilerini toplar.
-  
-  **Body (opsiyonel):**
-  ```json
-  { "days": 30 }
-  ```
-  **Dönüş:** Toplanan veri sayısı ve özet.
+- **Günün maçları**: bugün ve yarının maçlarını yükler
+- **Seçili gün**: tarih kutusundaki güne göre maçları getirir
+- **Ara / Lig**: listede filtreleme
+- Bir maç satırına tıklayın → detay analiz penceresi açılır
 
-- `POST /model/egit`:
-  Toplanan verilerle makine öğrenmesi modelini eğitir.
-  
-  **Dönüş:** Eğitim başarısı, doğruluk oranları ve önemli özellikler.
+## Proje yapısı
 
-- `GET /model/durum`:
-  Modelin mevcut durumunu, son eğitim tarihini ve model dosyası bilgilerini döndürür.
+| Dosya | Açıklama |
+| --- | --- |
+| `app.py` | Flask sunucusu, maç çekme ve endpointler |
+| `demo_design.html` | Terminal arayüzü (HTML/CSS/JS) |
+| `baslat.bat` | Windows başlatıcı |
+| `app/services/` | Veri ve analiz servisleri |
+| `scripts/` | Veri toplama ve model betikleri |
+| `matches_data.csv` | Yerel maç/istatistik verisi |
+| `docs/preview.jpg` | Uygulama ekran görüntüsü |
 
-## Güvenlik
+## API uçları
 
-Hassas bilgiler içeren dosyalar `.gitignore` dosyasına eklenmiştir:
-- `config.py`
-- `app/config/config.py`
-- `.env` dosyaları
-- API anahtarları
-- Model ve veri dosyaları
-- Log dosyaları
+- `GET /gunun-maclari` — maç listesi ve oranlar
+- `POST /api/piyasa` — 1X2 / altüst / KG / skor olasılıkları
+- `GET /logo/<takım>` — takım logosu
 
-## Katkıda Bulunma
+## Yasal
 
-1. Bu repoyu fork edin
-2. Yeni bir branch oluşturun (`git checkout -b feature/yeniOzellik`)
-3. Değişikliklerinizi commit edin (`git commit -am 'Yeni özellik: X'`)
-4. Branch'inizi push edin (`git push origin feature/yeniOzellik`)
-5. Pull Request oluşturun
+Veriler bilgilendirme amaçlıdır; yatırım veya bahis tavsiyesi değildir.

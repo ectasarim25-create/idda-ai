@@ -1,3 +1,4 @@
+import math
 import joblib
 import pandas as pd
 import numpy as np
@@ -64,7 +65,7 @@ def calculate_goal_limits(home_goals_avg, away_goals_avg):
     
     # Poisson dağılımı kullanarak olasılıkları hesapla
     def poisson_prob(k, lambda_param):
-        return np.exp(-lambda_param) * (lambda_param**k) / np.math.factorial(k)
+        return np.exp(-lambda_param) * (lambda_param**k) / math.factorial(k)
     
     def calculate_under_prob(limit, lambda_param):
         prob = 0
@@ -217,7 +218,7 @@ def calculate_first_half_goals(home_stats, away_stats, model_prediction, is_diff
     
     # Poisson dağılımı kullanarak olasılıkları hesapla
     def poisson_prob(k, lambda_param):
-        return np.exp(-lambda_param) * (lambda_param**k) / np.math.factorial(k)
+        return np.exp(-lambda_param) * (lambda_param**k) / math.factorial(k)
     
     # Her bir sınır için olasılıkları hesapla
     for goals in range(6):  # 0'dan 5'e kadar
@@ -268,24 +269,26 @@ def predict_match(model, scaler, standings, home_team, away_team, detailed_stats
     # Farklı liglerden olup olmadığını kontrol et
     is_different_leagues = home_stats['league_type'] != away_stats['league_type']
     
-    # Model 16 özellik ile eğitilmiş, sadece temel özellikleri kullan
+    # Hazir model 10 ozellikle egitilmis (Turkce isimler)
+    def oranlar(st):
+        oyun = max(int(st["played"]), 1)
+        return (
+            float(st["points"]) / oyun,
+            float(st["goals_for"]) / oyun,
+            float(st["goals_against"]) / oyun,
+            float(st["won"]) / oyun,
+            float(st["rank"]),
+        )
+
+    ev_puan, ev_gol, ev_yenilen, ev_gal, ev_sira = oranlar(home_stats)
+    dep_puan, dep_gol, dep_yenilen, dep_gal, dep_sira = oranlar(away_stats)
     features = pd.DataFrame({
-        'home_rank': [home_stats['rank']],
-        'away_rank': [away_stats['rank']],
-        'home_points': [home_stats['points']],
-        'away_points': [away_stats['points']],
-        'home_played': [home_stats['played']],
-        'away_played': [away_stats['played']],
-        'home_won': [home_stats['won']],
-        'away_won': [away_stats['won']],
-        'home_drawn': [home_stats['drawn']],
-        'away_drawn': [away_stats['drawn']],
-        'home_lost': [home_stats['lost']],
-        'away_lost': [away_stats['lost']],
-        'home_goals_for': [home_stats['goals_for']],
-        'away_goals_for': [away_stats['goals_for']],
-        'home_goals_against': [home_stats['goals_against']],
-        'away_goals_against': [away_stats['goals_against']]
+        "ev_puan_ort": [ev_puan], "ev_gol_ort": [ev_gol],
+        "ev_yenilen_gol_ort": [ev_yenilen], "ev_galibiyet_orani": [ev_gal],
+        "ev_lig_sirasi": [ev_sira],
+        "dep_puan_ort": [dep_puan], "dep_gol_ort": [dep_gol],
+        "dep_yenilen_gol_ort": [dep_yenilen], "dep_galibiyet_orani": [dep_gal],
+        "dep_lig_sirasi": [dep_sira],
     })
     
     # Detaylı istatistikleri ek hesaplamalar için sakla

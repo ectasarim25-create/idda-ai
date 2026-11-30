@@ -1,3 +1,4 @@
+import math
 import pandas as pd
 import numpy as np
 from sklearn.model_selection import train_test_split, cross_val_score
@@ -267,7 +268,7 @@ class TrainingService:
             
             # Poisson dağılımı kullanarak olasılıkları hesapla
             def poisson_prob(k, lambda_param):
-                return np.exp(-lambda_param) * (lambda_param**k) / np.math.factorial(k)
+                return np.exp(-lambda_param) * (lambda_param**k) / math.factorial(k)
             
             # Her bir gol sayısı için olasılıkları hesapla (0'dan 5'e kadar)
             first_half_goal_probs = [poisson_prob(i, total_expected_goals) for i in range(6)]

@@ -42,11 +42,15 @@ pip install flask pandas numpy requests beautifulsoup4 scipy scikit-learn joblib
 
 ## Çalıştırma
 
-### Windows — tek tıkla
+### Windows — tek tıkla (önerilen)
 
-`baslat.bat` dosyasına çift tıklayın. Uygulama arka planda başlar ve tarayıcıda açılır:
+1. **`kur.bat`** dosyasına çift tıklayın.  
+   Sanal ortamı hazırlar, gerekli paketleri kurar ve **masaüstünüze `IDDAA AI` ikonunu** oluşturur.
+2. Masaüstündeki **IDDAA AI** ikonuna çift tıklayın.  
+   Uygulama arka planda başlar ve tarayıcıda açılır: `http://127.0.0.1:5000/`
 
-`http://127.0.0.1:5000/`
+> Kurulumu yapan kişinin masaüstünde ikon oluşur. Başlat menüsüne de kısayol eklenir.
+> Sadece `baslat.bat` çalıştırılırsa ikon oluşmaz; uygulama yine açılır.
 
 ### Komut satırı
 
